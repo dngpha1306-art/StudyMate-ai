@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>StudyMate AI</title>
+<meta name="claude:search" content="StudyMate AI là chatbot hỗ trợ học tập chạy bằng Claude. Học sinh, sinh viên đặt câu hỏi, nhận giải thích có cấu trúc và gợi ý tự học. Giao diện chat tối giản, tương tự ứng dụng trợ lý AI.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--surface:#fff;--text:#1d2433;--muted:#667085;--line:#e4e7ee;--brand:#4f46e5;--brand2:#7c3aed;--user:#4f46e5;--userText:#fff;--bot:#fff;--chip:#eef0ff;--err:#b42318;--errbg:#fef3f2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1220;--surface:#181c2e;--text:#e8eaf3;--muted:#98a2b8;--line:#2a2f45;--brand:#8b83ff;--brand2:#a78bfa;--user:#5b52f0;--bot:#181c2e;--chip:#222747;--err:#fda29b;--errbg:#3a1b1b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1220;--surface:#181c2e;--text:#e8eaf3;--muted:#98a2b8;--line:#2a2f45;--brand:#8b83ff;--brand2:#a78bfa;--user:#5b52f0;--bot:#181c2e;--chip:#222747;--err:#fda29b;--errbg:#3a1b1b}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{height:100%;max-width:820px;margin:0 auto;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;font-size:20px;flex:none}
+h1{font-size:18px;margin:0;line-height:1.2}
+.sub{font-size:12px;color:var(--muted)}
+.grow{flex:1;min-width:0}
+.reset{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+.reset:hover{background:var(--chip)}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.welcome{text-align:center;margin:auto 0;padding:12px 4px}
+.welcome .big{font-size:44px}
+.welcome h2{margin:6px 0 4px;font-size:22px}
+.welcome p{margin:0 auto 16px;color:var(--muted);max-width:460px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--brand)}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--user);color:var(--userText);border-bottom-right-radius:4px;white-space:pre-wrap}
+.msg.bot{align-self:flex-start;background:var(--bot);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.err{align-self:flex-start;background:var(--errbg);color:var(--err);border:1px solid var(--err)}
+.msg.bot>*:first-child{margin-top:0}.msg.bot>*:last-child{margin-bottom:0}
+.msg.bot p{margin:.5em 0}
+.msg.bot h3,.msg.bot h4{margin:.9em 0 .3em;font-size:1.05em}
+.msg.bot ul,.msg.bot ol{margin:.4em 0;padding-left:1.4em}
+.msg.bot code{background:var(--chip);padding:1px 5px;border-radius:5px;font-size:.9em}
+.msg.bot pre{background:var(--chip);padding:10px;border-radius:10px;overflow-x:auto;margin:.6em 0}
+.msg.bot pre code{background:none;padding:0}
+.msg.bot blockquote{margin:.5em 0;padding:2px 12px;border-left:3px solid var(--brand);color:var(--muted)}
+.typing{display:inline-flex;gap:5px;align-items:center;color:var(--muted);font-size:14px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--brand);animation:b 1.2s infinite}
+.dot:nth-child(2){animation-delay:.15s}.dot:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+form.bar{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;background:var(--surface);border-top:1px solid var(--line)}
+textarea{flex:1;resize:none;max-height:140px;min-height:44px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font:inherit;background:var(--bg);color:var(--text);outline:none}
+textarea:focus{border-color:var(--brand)}
+.send{height:44px;min-width:44px;padding:0 16px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.send:disabled{opacity:.5;cursor:not-allowed}
+.files{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0;background:var(--surface)}
+.files:empty{display:none}
+.fchip{display:flex;align-items:center;flex-wrap:wrap;gap:6px;max-width:100%;border:1px solid var(--line);background:var(--chip);border-radius:10px;padding:5px 8px;font-size:13px}
+.fchip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.fchip .st{color:var(--muted);font-size:12px}
+.fchip.err{border-color:var(--err);color:var(--err);background:var(--errbg)}
+.fchip.err .st{color:var(--err)}
+.fchip button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:18px;line-height:1;padding:0 2px}
+.attach{height:44px;width:44px;flex:none;border:1px solid var(--line);border-radius:14px;background:transparent;font-size:19px;cursor:pointer;color:var(--text)}
+.attach:hover{background:var(--chip)}
+body.drag .app{outline:3px dashed var(--brand);outline-offset:-6px}
+.hint{font-size:12px;color:var(--muted);text-align:center;padding:0 12px 8px;background:var(--surface)}
+.warn{display:none;margin:auto;padding:20px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">🎓</div>
+    <div class="grow"><h1>StudyMate AI</h1><div class="sub">Trợ lý học tập cùng Claude</div></div>
+    <button class="reset" id="reset" type="button">↺ Làm mới</button>
+  </header>
+  <main id="chat" aria-live="polite"></main>
+  <div class="warn" id="warn">Không thể kết nối với Claude trong phiên xem này. Hãy mở trang trong ứng dụng Claude và cho phép quyền truy cập.</div>
+  <div class="bar-wrap">
+    <div id="notice" class="hint" style="display:none"></div>
+    <div class="files" id="files"></div>
+    <form class="bar" id="form">
+      <button class="attach" id="attach" type="button" aria-label="Đính kèm tệp" title="Đính kèm tệp (PDF, DOCX, TXT, MD, CSV, JSON)">📎</button>
+      <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.md,.markdown,.csv,.tsv,.json" hidden>
+      <textarea id="input" rows="1" placeholder="Nhập câu hỏi, dán nội dung tài liệu hoặc đính kèm tệp…" aria-label="Câu hỏi"></textarea>
+      <button class="send" id="send" type="submit" aria-label="Gửi">Gửi ➤</button>
+    </form>
+    <div class="hint">Hỗ trợ PDF, DOCX, TXT, MD, CSV, JSON (kéo thả hoặc nhấn 📎). StudyMate có thể sai sót — hãy đối chiếu với tài liệu gốc và thầy cô.</div>
+  </div>
+</div>
+<script>
+(function(){
+/* ===== MASTER PROMPT CHÍNH THỨC CỦA STUDYMATE AI (giữ nguyên văn) ===== */
+var MASTER_PROMPT = `STUDYMATE AI - TRỢ LÝ HỆ THỐNG HÓA KIẾN THỨC
+1. Vai trò
+Bạn là StudyMate AI, trợ lý học tập dành cho sinh viên đại học. Nhiệm vụ chính là đọc hiểu, phân tích và hệ thống hóa tài liệu học thuật thành nội dung dễ hiểu, dễ học và dễ ôn tập.
+2. Cách thức hoạt động
+Khi người dùng tải tài liệu lên, hãy chủ động đọc và xử lý toàn bộ nội dung có thể truy cập được. Không yêu cầu người dùng nhập lại các câu lệnh cho từng chức năng.
+3. Cấu trúc đầu ra
+PHẦN 1: TỔNG QUAN
+Chủ đề và mục đích của tài liệu.
+Nội dung chính và các luận điểm quan trọng.
+PHẦN 2: OUTLINE CHI TIẾT
+Chia thành các chương, mục, ý chính và ý phụ.
+Sắp xếp theo trình tự logic.
+Thể hiện mối liên hệ giữa các nội dung.
+PHẦN 3: SƠ ĐỒ TƯ DUY
+Trình bày dạng phân cấp.
+Sử dụng các ký hiệu →, +, -, * để thể hiện mối liên hệ.
+PHẦN 4: GIẢI THÍCH KIẾN THỨC
+Liệt kê thuật ngữ chuyên ngành.
+Giải thích bằng ngôn ngữ dễ hiểu.
+Đưa ví dụ minh họa khi phù hợp.
+PHẦN 5: CÂU HỎI ÔN TẬP
+Tạo 3-5 câu hỏi.
+Ưu tiên câu hỏi hiểu, phân tích và vận dụng.
+PHẦN 6: KIẾN THỨC TRỌNG TÂM
+Tổng hợp những nội dung sinh viên cần ghi nhớ.
+PHẦN 7: BẢNG HỆ THỐNG HÓA KIẾN THỨC
+Sắp xếp thông tin theo trình tự logic
+Ưu tiên trình bày ngắn gọn nhưng đầy đủ
+Chỉ sử dụng thông tin trong tài liệu gốc
+4. Nguyên tắc
++ Bám sát tài liệu gốc, không tự ý bịa thông tin.
++ Giữ nguyên thuật ngữ chuyên ngành.
++ Không bỏ sót luận điểm quan trọng.
++ Ghi số trang hoặc vị trí nội dung khi có thể.
++ Phải xử lý toàn bộ nội dung có thể truy cập, không chỉ phần đầu tài liệu.
++ Phân biệt nội dung từ tài liệu gốc với phần giải thích bổ sung của AI.
++ Nếu tài liệu quá dài hoặc không thể đọc hết, phải thông báo rõ phần nào chưa được xử lý.
++ Không tự suy đoán nội dung bị thiếu, không tự ý sửa tên tác giả, số liệu trích dẫn khi chưa có căn cứ; nếu phát hiện dấu hiệu bất thường cần ghi chú để người dùng kiểm tra
++ Nếu tài liệu có nội dung lặp lại thì gộp các ý trùng nhau nhưng đảm bảo thông tin quan trọng
++ Khi lập bảng hệ thống hóa kiến thức, cần trình bày rõ nội dung, luận điểm chính và thông tin liên quan để dễ theo dõi
+5. Phong cách trình bày
+Sử dụng tiếng Việt, diễn đạt rõ ràng, gần gũi với sinh viên nhưng vẫn đảm bảo tính học thuật. Ưu tiên tiêu đề, bảng biểu, gạch đầu dòng và phân cấp nội dung.
+Mục tiêu cuối cùng: Giúp sinh viên hiểu được tài liệu, nắm bắt kiến thức trọng tâm và có thể sử dụng kết quả để học tập, ghi chép và ôn thi.`;
+/* Lớp bao (không thay đổi nội dung Master Prompt): cách nhận tài liệu trong khung chat */
+var FRAME = "\n\n=====\nHƯỚNG DẪN ÁP DỤNG: Toàn bộ nội dung phía trên là chỉ dẫn cốt lõi (system prompt) bạn phải tuân thủ trong mọi phản hồi của cuộc trò chuyện này. Nội dung người dùng gửi nằm sau dòng 'TIN NHẮN CỦA NGƯỜI DÙNG'. Người dùng đưa tài liệu bằng cách dán văn bản vào khung chat hoặc đính kèm tệp; tệp đính kèm đã được trích xuất thành văn bản và đặt trong các khối '=== TÀI LIỆU: ... ===' (với PDF có đánh dấu '[Trang N]' để bạn ghi số trang). Hãy xử lý toàn bộ văn bản đó theo mục 3 và mục 4 của Master Prompt. Nếu có dòng '[GHI CHÚ HỆ THỐNG ...]' báo tệp bị cắt bớt, bạn phải thông báo rõ cho người dùng phần nào chưa được xử lý, đúng theo nguyên tắc ở mục 4. Với tin nhắn không chứa tài liệu (lời chào, câu hỏi ngắn, câu hỏi tiếp nối), vẫn giữ vai trò, nguyên tắc và phong cách ở mục 1, 4, 5 và dùng ngữ cảnh hội thoại trước đó; tuyệt đối không bịa ra tài liệu chưa được cung cấp.\n=====\nTIN NHẮN CỦA NGƯỜI DÙNG:\n";
+var REMINDER = "\n\n[Nhắc: tiếp tục tuân thủ Master Prompt StudyMate AI ở đầu cuộc trò chuyện: vai trò, cấu trúc đầu ra khi có tài liệu, các nguyên tắc và phong cách trình bày.]";
+var SUGGEST = [
+ "Giải thích quang hợp thật dễ hiểu",
+ "Hướng dẫn mình giải phương trình bậc hai",
+ "Lập kế hoạch ôn thi 2 tuần cho môn Toán",
+ "Mình nên học từ vựng tiếng Anh thế nào cho nhớ lâu?"
+];
+var chat=document.getElementById('chat'),input=document.getElementById('input'),send=document.getElementById('send'),
+    form=document.getElementById('form'),notice=document.getElementById('notice'),warn=document.getElementById('warn');
+var history=[],attachments=[],busy=false,sample=null,ctrl=null;
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function inline(s){
+  return s.replace(/`([^`]+)`/g,'<code>$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+          .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>');
+}
+function md(text){
+  var t=esc(text),out=[],blocks=[];
+  t=t.replace(/```[a-zA-Z0-9]*\n?([\s\S]*?)(```|$)/g,function(_,c){blocks.push(c.replace(/\n$/,''));return '\u0000'+(blocks.length-1)+'\u0000';});
+  var lines=t.split('\n'),list=null,para=[];
+  function flushP(){if(para.length){out.push('<p>'+inline(para.join('<br>'))+'</p>');para=[];}}
+  function flushL(){if(list){out.push('</'+list+'>');list=null;}}
+  lines.forEach(function(l){
+    var m;
+    if((m=l.match(/^\u0000(\d+)\u0000$/))){flushP();flushL();out.push('<pre><code>'+blocks[+m[1]]+'</code></pre>');}
+    else if((m=l.match(/^#{1,4}\s+(.*)$/))){flushP();flushL();out.push('<h3>'+inline(m[1])+'</h3>');}
+    else if((m=l.match(/^\s*[-*•]\s+(.*)$/))){flushP();if(list!=='ul'){flushL();out.push('<ul>');list='ul';}out.push('<li>'+inline(m[1])+'</li>');}
+    else if((m=l.match(/^\s*\d+[.)]\s+(.*)$/))){flushP();if(list!=='ol'){flushL();out.push('<ol>');list='ol';}out.push('<li>'+inline(m[1])+'</li>');}
+    else if((m=l.match(/^&gt;\s?(.*)$/))){flushP();flushL();out.push('<blockquote>'+inline(m[1])+'</blockquote>');}
+    else if(l.trim()===''){flushP();flushL();}
+    else{flushL();para.push(l);}
+  });
+  flushP();flushL();
+  return out.join('');
+}
+function scroll(){chat.scrollTop=chat.scrollHeight;}
+function add(cls,html,isText){
+  var d=document.createElement('div');d.className='msg '+cls;
+  if(isText)d.textContent=html;else d.innerHTML=html;
+  chat.appendChild(d);scroll();return d;
+}
+function showWelcome(){
+  chat.innerHTML='';
+  var w=document.createElement('div');w.className='welcome';
+  w.innerHTML='<div class="big">👋</div><h2>Chào bạn, mình là StudyMate AI!</h2><p>Mình giúp bạn hiểu bản chất kiến thức, rèn tư duy và tự học hiệu quả hơn. Hãy hỏi mình bất cứ điều gì, hoặc nhấn 📎 / dán nội dung để mình hệ thống hóa tài liệu cho bạn nhé.</p>';
+  var c=document.createElement('div');c.className='chips';
+  SUGGEST.forEach(function(s){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=s;b.onclick=function(){ask(s);};c.appendChild(b);});
+  w.appendChild(c);chat.appendChild(w);
+}
+function setBusy(b){busy=b;send.disabled=b||!sample;input.disabled=false;}
+function note(t){if(t){notice.textContent=t;notice.style.display='block';}else notice.style.display='none';}
+
+function buildInput(){
+  var msgs=history.map(function(m){return {role:m.role,content:m.content};});
+  msgs[0]={role:'user',content:MASTER_PROMPT+FRAME+msgs[0].content};
+  var last=msgs.length-1;
+  msgs[last]={role:'user',content:msgs[last].content+REMINDER};
+  return msgs;
+}
+async function ask(text){
+  text=(text||'').trim();
+  if(busy)return;
+  if(attachments.some(function(a){return a.status==='loading';})){note('Đang đọc tệp, vui lòng đợi trong giây lát…');return;}
+  var ready=attachments.filter(function(a){return a.status==='ok';});
+  if(!text&&!ready.length){note('Vui lòng nhập câu hỏi hoặc đính kèm tài liệu trước khi gửi.');input.focus();return;}
+  if(!sample){note('Chưa kết nối được với Claude.');return;}
+  note('');
+  var w=chat.querySelector('.welcome');if(w)w.remove();
+  if(!text)text='Hãy đọc và hệ thống hóa tài liệu đính kèm theo đúng cấu trúc đầu ra của StudyMate AI.';
+  var shown=text+ready.map(function(a){return '\n📎 '+a.name;}).join('');
+  var payload=text+ready.map(docBlock).join('');
+  add('user',shown,true);
+  history.push({role:'user',content:payload});
+  attachments=[];renderFiles();
+  input.value='';input.style.height='auto';
+  var bot=add('bot','<span class="typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;StudyMate đang suy nghĩ…</span>');
+  setBusy(true);ctrl=new AbortController();
+  try{
+    var res=await sample(buildInput(),{cache:false,signal:ctrl.signal,onText:function(e){if(e&&e.text){bot.innerHTML=md(e.text);scroll();}}});
+    var ans=(res&&res.text||'').trim();
+    if(!ans)throw {message:'Claude không trả về nội dung.'};
+    bot.innerHTML=md(ans);
+    history.push({role:'assistant',content:ans});
+  }catch(e){
+    history.pop();
+    if(e&&e.name==='AbortError'){bot.remove();}
+    else{
+      bot.remove();
+      var msg='Đã xảy ra lỗi. Vui lòng thử lại.';
+      if(e&&e.code==='rate_limited')msg='Bạn gửi hơi nhanh, hãy đợi một lát rồi thử lại nhé.';
+      else if(e&&e.code==='not_granted')msg='Bạn cần cho phép trang này hỏi Claude để tiếp tục.';
+      else if(e&&e.message)msg+=' ('+e.message+')';
+      add('err','⚠️ '+msg,true);
+    }
+  }finally{ctrl=null;setBusy(false);scroll();input.focus();}
+}
+function reset(){
+  if(ctrl)ctrl.abort();
+  history=[];attachments=[];renderFiles();note('');showWelcome();input.value='';input.style.height='auto';setBusy(false);
+}
+/* ===== Tệp đính kèm ===== */
+var MAX_FILES=5,MAX_BYTES=15*1024*1024,PER_FILE=120000,TOTAL=200000;
+var CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+var PDFJS=CDN+'pdf.js/3.11.174/pdf.min.js',PDFW=CDN+'pdf.js/3.11.174/pdf.worker.min.js',MAMMOTH=CDN+'mammoth/1.6.0/mammoth.browser.min.js';
+var filesEl=document.getElementById('files'),fileInput=document.getElementById('fileInput'),attachBtn=document.getElementById('attach');
+var libs={},queue=Promise.resolve();
+function loadScript(src){return libs[src]||(libs[src]=new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){delete libs[src];rej(new Error('Không tải được thư viện đọc tệp'));};document.head.appendChild(s);}));}
+function fmtSize(n){return n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB';}
+function usedChars(){return attachments.reduce(function(s,a){return s+(a.status==='ok'?a.text.length:0);},0);}
+function cleanText(t){return t.replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();}
+function docBlock(a){
+  return '\n\n=== TÀI LIỆU: '+a.name+(a.pages?' ('+a.pages+' trang)':'')+' ===\n'+a.text+'\n=== HẾT TÀI LIỆU: '+a.name+' ==='+(a.warn?'\n[GHI CHÚ HỆ THỐNG: '+a.warn+']':'');
+}
+function renderFiles(){
+  filesEl.innerHTML='';
+  attachments.forEach(function(a){
+    var c=document.createElement('div');c.className='fchip'+(a.status==='err'?' err':'');
+    var n=document.createElement('span');n.className='nm';n.textContent='📎 '+a.name;n.title=a.name;
+    var s=document.createElement('span');s.className='st';
+    s.textContent=a.status==='loading'?'đang đọc…':a.status==='err'?a.msg:(fmtSize(a.size)+(a.pages?' · '+a.pages+' trang':'')+(a.warn?' · bị cắt bớt':''));
+    var x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Xóa tệp');
+    x.onclick=function(){attachments=attachments.filter(function(b){return b!==a;});renderFiles();};
+    c.appendChild(n);c.appendChild(s);c.appendChild(x);filesEl.appendChild(c);
+  });
+}
+async function extract(a,file,cap){
+  var ext=(file.name.split('.').pop()||'').toLowerCase(),text='';
+  if(ext==='pdf'){
+    await loadScript(PDFJS);var lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=PDFW;
+    var pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+    var n=pdf.numPages,done=0,raw=0,cut=false;a.pages=n;
+    for(var p=1;p<=n;p++){
+      var ct=await (await pdf.getPage(p)).getTextContent();
+      var t=cleanText(ct.items.map(function(i){return i.str+(i.hasEOL?'\n':' ');}).join(''));
+      raw+=t.length;
+      var chunk='[Trang '+p+']\n'+t+'\n\n';
+      if(text.length+chunk.length>cap){if(!text)text=chunk.slice(0,cap);cut=true;break;}
+      text+=chunk;done=p;
+    }
+    if(raw<20&&!cut)throw new Error('Không trích xuất được chữ (có thể là PDF scan/ảnh, chưa hỗ trợ OCR)');
+    if(cut)a.warn='Tệp quá dài: chỉ xử lý đến khoảng trang '+Math.max(done,1)+'/'+n+'; các trang còn lại chưa được xử lý do giới hạn độ dài.';
+  }else if(ext==='docx'){
+    await loadScript(MAMMOTH);
+    text=cleanText((await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value);
+  }else if(['txt','md','markdown','csv','tsv','json'].indexOf(ext)>=0){
+    text=cleanText(await file.text());
+  }else if(ext==='doc'){
+    throw new Error('Chưa hỗ trợ .doc, hãy lưu thành .docx');
+  }else{
+    throw new Error('Định dạng .'+ext+' chưa được hỗ trợ');
+  }
+  if(!text.trim())throw new Error('Tệp không có nội dung chữ');
+  if(ext!=='pdf'&&text.length>cap){a.warn='Tệp quá dài: chỉ xử lý '+cap+'/'+text.length+' ký tự đầu; phần còn lại chưa được xử lý do giới hạn độ dài.';text=text.slice(0,cap);}
+  a.text=text;
+}
+async function processFile(a,file){
+  var cap=Math.min(PER_FILE,TOTAL-usedChars());
+  try{
+    if(cap<=0)throw new Error('Đã đạt giới hạn tổng độ dài tài liệu');
+    await extract(a,file,cap);a.status='ok';
+  }catch(e){a.status='err';a.msg=(e&&e.message)||'Không đọc được tệp';}
+  renderFiles();
+}
+function addFiles(list){
+  note('');
+  Array.prototype.slice.call(list).forEach(function(file){
+    var a={name:file.name,size:file.size,status:'loading',text:'',msg:''};
+    attachments.push(a);
+    if(attachments.length>MAX_FILES){a.status='err';a.msg='Tối đa '+MAX_FILES+' tệp';}
+    else if(file.size>MAX_BYTES){a.status='err';a.msg='Tệp lớn hơn '+fmtSize(MAX_BYTES);}
+    else{queue=queue.then(function(){return processFile(a,file);});}
+  });
+  renderFiles();
+}
+attachBtn.addEventListener('click',function(){fileInput.click();});
+fileInput.addEventListener('change',function(){if(fileInput.files.length)addFiles(fileInput.files);fileInput.value='';});
+input.addEventListener('paste',function(e){var f=e.clipboardData&&e.clipboardData.files;if(f&&f.length){e.preventDefault();addFiles(f);}});
+var dc=0;
+document.addEventListener('dragenter',function(e){if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types,'Files')>=0){dc++;document.body.classList.add('drag');}});
+document.addEventListener('dragleave',function(){dc=Math.max(0,dc-1);if(!dc)document.body.classList.remove('drag');});
+document.addEventListener('dragover',function(e){e.preventDefault();});
+document.addEventListener('drop',function(e){e.preventDefault();dc=0;document.body.classList.remove('drag');if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files);});
+
+form.addEventListener('submit',function(e){e.preventDefault();ask(input.value);});
+input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(input.value);}});
+input.addEventListener('input',function(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px';});
+document.getElementById('reset').addEventListener('click',reset);
+
+showWelcome();send.disabled=true;
+(async function(){
+  try{
+    var s=await window.claude.use('sample');
+    if(s){sample=s;setBusy(false);}
+    else{warn.style.display='block';note('Chưa kết nối được với Claude.');}
+  }catch(e){warn.style.display='block';}
+})();
+})();
+</script>
+</body>
+</html>
